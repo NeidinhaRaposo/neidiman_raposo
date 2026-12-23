@@ -3,417 +3,278 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hope Agenda - Agende serviços de beleza, saúde, dentário e petshop</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="description" content="Hope Agenda: projeto de portfólio de agendamento de horários para beleza, saúde, odontologia e pet shop. Versão de demonstração.">
+    <meta name="theme-color" content="#13111C">
+    <title>Hope Agenda — Agendamento de horários (demonstração)</title>
+    <!-- Favicon em SVG embutido (calendário minimalista), sem arquivo externo -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A78BFA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <nav class="navbar">
-            <div class="nav-container">
-                <div class="nav-logo">
-                    <i class="fas fa-book"></i>
+    <!-- Sprite de ícones SVG (substitui Font Awesome; nenhuma dependência externa) -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+        <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+        <symbol id="i-beauty" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17v4M17 19h4"/></symbol>
+        <symbol id="i-health" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.800 0-3 .5-4.500 2-1.500-1.500-2.700-2-4.500-2A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4 3 5.500l7 7z"/></symbol>
+        <symbol id="i-tooth" viewBox="0 0 24 24"><path d="M7 3C4.500 3 3 5 3 7.500c0 2 1 3 1.500 5 .6 2.500.7 8.500 2.500 8.500 1.600 0 1.500-5 3-5s1.400 5 3 5c1.800 0 1.900-6 2.500-8.500.5-2 1.500-3 1.500-5C17 5 19.500 3 17 3c-2 0-3 1-5 1S9 3 7 3z"/></symbol>
+        <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="5" cy="10" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 11c-3 0-6 3.500-6 6.500 0 2 1.500 2.500 3 2.500 1.200 0 2-.5 3-.5s1.800.5 3 .5c1.500 0 3-.5 3-2.500 0-3-3-6.500-6-6.500z"/></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    </svg>
+
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+    <!-- Cabeçalho -->
+    <header class="header" id="header">
+        <nav class="navbar" aria-label="Navegação principal">
+            <div class="container nav-container">
+                <a href="#home" class="nav-logo" aria-label="Hope Agenda — início">
+                    <svg class="icon icon-lg" aria-hidden="true"><use href="#i-calendar"/></svg>
                     <span>Hope Agenda</span>
-                </div>
-                
-                <div class="nav-menu">
+                </a>
+
+                <!-- Menu: no mobile vira painel suspenso controlado pelo botão abaixo -->
+                <div class="nav-menu" id="nav-menu">
                     <a href="#home" class="nav-link">Início</a>
                     <a href="#categorias" class="nav-link">Categorias</a>
-                    <a href="#como-funciona" class="nav-link">Como Funciona</a>
-                    <a href="#parceiros" class="nav-link">Para Negócios</a>
+                    <a href="#estabelecimentos" class="nav-link">Estabelecimentos</a>
+                    <a href="#como-funciona" class="nav-link">Como funciona</a>
+                    <a href="#roteiro" class="nav-link">Roteiro</a>
+                    <!-- Ações de conta também aparecem dentro do menu no mobile -->
+                    <div class="nav-buttons nav-buttons-mobile">
+                        <button type="button" class="btn btn-outline" data-action="login">Entrar</button>
+                        <button type="button" class="btn btn-primary" data-action="register">Cadastrar</button>
+                    </div>
                 </div>
 
-                <div class="nav-buttons">
-                    <button class="btn btn-outline">Entrar</button>
-                    <button class="btn btn-primary">Cadastrar</button>
+                <div class="nav-buttons nav-buttons-desktop">
+                    <button type="button" class="btn btn-outline" data-action="login">Entrar</button>
+                    <button type="button" class="btn btn-primary" data-action="register">Cadastrar</button>
                 </div>
 
-                <div class="nav-toggle">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
+                <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-menu">
+                    <svg class="icon icon-lg icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+                    <svg class="icon icon-lg icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+                </button>
             </div>
         </nav>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero" id="home">
-        <div class="hero-container">
-            <div class="hero-content">
-                <h1 class="hero-title">
-                    Encontre e <strong>agende</strong> serviços de 
-                    <span class="text-gradient">beleza, saúde, dentário e petshop</span>.
-                </h1>
-                <p class="hero-subtitle">
-                    A qualquer hora, de qualquer lugar. Bora agendar com a Hope Agenda?
-                </p>
-                
-                <div class="search-container">
-                    <div class="search-box">
-                        <i class="fas fa-search"></i>
-                        <input type="text" placeholder="O que você está procurando?" class="search-input">
-                        <button class="search-btn">BUSCAR</button>
-                    </div>
+    <main id="conteudo">
+        <!-- Seção inicial -->
+        <section class="hero" id="home">
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <p class="eyebrow">Projeto de portfólio · Versão de demonstração</p>
+                    <h1 class="hero-title">Agendamento de horários <span class="text-accent">simples e organizado</span>.</h1>
+                    <p class="hero-subtitle">
+                        Interface para buscar estabelecimentos de beleza, saúde, odontologia e pet shop
+                        e solicitar um horário. Os dados exibidos são ilustrativos.
+                    </p>
+
+                    <form class="search-box" id="search-form" role="search">
+                        <label for="search-input" class="visually-hidden">Buscar estabelecimento ou serviço</label>
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                        <input type="search" id="search-input" class="search-input" placeholder="Busque por nome, serviço ou cidade" autocomplete="off">
+                        <button type="submit" class="btn btn-primary">Buscar</button>
+                    </form>
                 </div>
 
-                <div class="hero-apps">
-                    <p>Também disponível em:</p>
-                    <div class="app-buttons">
-                        <a href="#" class="app-btn">
-                            <i class="fab fa-google-play"></i>
-                            <span>Google Play</span>
-                        </a>
-                        <a href="#" class="app-btn">
-                            <i class="fab fa-apple"></i>
-                            <span>Apple Store</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="hero-image">
-                <div class="floating-card">
-                    <div class="card-header">
-                        <div class="avatar">
-                            <i class="fas fa-user"></i>
+                <!-- Ilustração: prévia de agenda semanal (exemplo visual, sem dados reais) -->
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="preview-card">
+                        <div class="preview-head">
+                            <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+                            <span>Horários disponíveis</span>
+                            <small class="tag">Exemplo</small>
                         </div>
-                        <div class="user-info">
-                            <h4>Maria Silva</h4>
-                            <p>Cliente VIP</p>
+                        <div class="preview-slots">
+                            <span class="slot">09:00</span>
+                            <span class="slot slot-busy">10:00</span>
+                            <span class="slot">11:00</span>
+                            <span class="slot slot-active">14:00</span>
+                            <span class="slot">15:00</span>
+                            <span class="slot slot-busy">16:00</span>
                         </div>
-                    </div>
-                    <div class="card-content">
-                        <div class="appointment">
-                            <i class="fas fa-calendar-alt"></i>
-                            <div>
-                                <p>Consulta Dermatológica</p>
-                                <small>Hoje, 14:00</small>
-                            </div>
+                        <div class="preview-foot">
+                            <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+                            <span>Horário selecionado: 14:00</span>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Categories Section -->
-    <section class="categories" id="categorias">
-        <div class="container">
-            <h2 class="section-title">Categorias</h2>
-            <div class="categories-grid">
-                <div class="category-card" data-category="beleza">
-                    <div class="category-icon">
-                        <i class="fas fa-spa"></i>
-                    </div>
-                    <h3>Beleza</h3>
-                    <p>Cabelo, unhas, maquiagem, depilação</p>
-                </div>
-                
-                <div class="category-card" data-category="saude">
-                    <div class="category-icon">
-                        <i class="fas fa-heartbeat"></i>
-                    </div>
-                    <h3>Saúde</h3>
-                    <p>Consultas, exames, terapias</p>
-                </div>
-                
-                <div class="category-card" data-category="dentario">
-                    <div class="category-icon">
-                        <i class="fas fa-tooth"></i>
-                    </div>
-                    <h3>Dentário</h3>
-                    <p>Limpeza, tratamento, ortodontia</p>
-                </div>
-                
-                <div class="category-card" data-category="petshop">
-                    <div class="category-icon">
-                        <i class="fas fa-paw"></i>
-                    </div>
-                    <h3>Pet Shop</h3>
-                    <p>Banho, tosa, veterinário</p>
+        <!-- Categorias (botões acessíveis que filtram os estabelecimentos de demonstração) -->
+        <section class="section" id="categorias" aria-labelledby="titulo-categorias">
+            <div class="container">
+                <header class="section-header">
+                    <h2 class="section-title" id="titulo-categorias">Categorias</h2>
+                    <p class="section-desc">Selecione uma categoria para filtrar a lista. Selecione novamente para limpar o filtro.</p>
+                </header>
+                <div class="categories-grid">
+                    <button type="button" class="category-card" data-category="beleza" aria-pressed="false">
+                        <span class="category-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-beauty"/></svg></span>
+                        <span class="category-name">Beleza</span>
+                        <span class="category-text">Cabelo, unhas, estética</span>
+                    </button>
+                    <button type="button" class="category-card" data-category="saude" aria-pressed="false">
+                        <span class="category-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-health"/></svg></span>
+                        <span class="category-name">Saúde</span>
+                        <span class="category-text">Consultas, exames, terapias</span>
+                    </button>
+                    <button type="button" class="category-card" data-category="dentario" aria-pressed="false">
+                        <span class="category-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-tooth"/></svg></span>
+                        <span class="category-name">Odontologia</span>
+                        <span class="category-text">Limpeza, tratamento, ortodontia</span>
+                    </button>
+                    <button type="button" class="category-card" data-category="petshop" aria-pressed="false">
+                        <span class="category-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-paw"/></svg></span>
+                        <span class="category-name">Pet shop</span>
+                        <span class="category-text">Banho, tosa, veterinário</span>
+                    </button>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Featured Businesses -->
-    <section class="featured">
-        <div class="container">
-            <h2 class="section-title">
-                Agende serviços nos melhores estabelecimentos do Brasil
-            </h2>
-            
-            <div class="businesses-grid">
-                <div class="business-card">
-                    <div class="business-image">
-                        <img src="https://via.placeholder.com/300x200/4F46E5/FFFFFF?text=Salão+Beleza" alt="Salão Beleza">
-                        <div class="business-badge">Beleza</div>
-                    </div>
-                    <div class="business-info">
-                        <h3>Salão Beleza & Estética</h3>
-                        <p><i class="fas fa-map-marker-alt"></i> Centro, São Paulo</p>
-                        <div class="business-rating">
-                            <div class="stars">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                            </div>
-                            <span>(127 avaliações)</span>
-                        </div>
-                        <button class="btn btn-primary">Agendar</button>
-                    </div>
-                </div>
+        <!-- Estabelecimentos demonstrativos -->
+        <section class="section section-alt" id="estabelecimentos" aria-labelledby="titulo-estab">
+            <div class="container">
+                <header class="section-header">
+                    <h2 class="section-title" id="titulo-estab">Estabelecimentos</h2>
+                    <p class="section-desc">
+                        <span class="tag">Dados demonstrativos</span>
+                        Nomes, locais e serviços abaixo são fictícios e servem apenas para demonstrar a interface.
+                    </p>
+                </header>
 
-                <div class="business-card">
-                    <div class="business-image">
-                        <img src="https://via.placeholder.com/300x200/10B981/FFFFFF?text=Clínica+Saúde" alt="Clínica Saúde">
-                        <div class="business-badge">Saúde</div>
-                    </div>
-                    <div class="business-info">
-                        <h3>Clínica Saúde Integral</h3>
-                        <p><i class="fas fa-map-marker-alt"></i> Jardins, Rio de Janeiro</p>
-                        <div class="business-rating">
-                            <div class="stars">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="far fa-star"></i>
-                            </div>
-                            <span>(89 avaliações)</span>
-                        </div>
-                        <button class="btn btn-primary">Agendar</button>
-                    </div>
-                </div>
+                <p class="results-status" id="results-status" role="status" aria-live="polite"></p>
 
-                <div class="business-card">
-                    <div class="business-image">
-                        <img src="https://via.placeholder.com/300x200/F59E0B/FFFFFF?text=Consultório+Dental" alt="Consultório Dental">
-                        <div class="business-badge">Dentário</div>
-                    </div>
-                    <div class="business-info">
-                        <h3>Consultório Dental Dr. Silva</h3>
-                        <p><i class="fas fa-map-marker-alt"></i> Vila Madalena, São Paulo</p>
-                        <div class="business-rating">
-                            <div class="stars">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                            </div>
-                            <span>(156 avaliações)</span>
+                <div class="businesses-grid" id="businesses-grid">
+                    <!-- data-services alimenta o seletor de serviços do modal de agendamento -->
+                    <article class="business-card" data-category="beleza" data-location="Centro, São Paulo" data-services="Corte de cabelo|Manicure e pedicure|Maquiagem">
+                        <div class="business-thumb"><svg class="icon icon-xl" aria-hidden="true"><use href="#i-beauty"/></svg></div>
+                        <div class="business-info">
+                            <span class="tag">Demonstrativo · Beleza</span>
+                            <h3>Studio Beleza Exemplo</h3>
+                            <p class="business-meta"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Centro, São Paulo</p>
+                            <p class="business-meta"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Seg a sáb · 09h às 18h</p>
+                            <button type="button" class="btn btn-primary btn-block" data-action="book">Agendar horário</button>
                         </div>
-                        <button class="btn btn-primary">Agendar</button>
-                    </div>
-                </div>
+                    </article>
 
-                <div class="business-card">
-                    <div class="business-image">
-                        <img src="https://via.placeholder.com/300x200/EF4444/FFFFFF?text=Pet+Shop" alt="Pet Shop">
-                        <div class="business-badge">Pet Shop</div>
-                    </div>
-                    <div class="business-info">
-                        <h3>Pet Shop Amigo Fiel</h3>
-                        <p><i class="fas fa-map-marker-alt"></i> Copacabana, Rio de Janeiro</p>
-                        <div class="business-rating">
-                            <div class="stars">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                            </div>
-                            <span>(203 avaliações)</span>
+                    <article class="business-card" data-category="saude" data-location="Jardins, Rio de Janeiro" data-services="Consulta clínica|Exame de rotina|Sessão de fisioterapia">
+                        <div class="business-thumb"><svg class="icon icon-xl" aria-hidden="true"><use href="#i-health"/></svg></div>
+                        <div class="business-info">
+                            <span class="tag">Demonstrativo · Saúde</span>
+                            <h3>Clínica Saúde Exemplo</h3>
+                            <p class="business-meta"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Jardins, Rio de Janeiro</p>
+                            <p class="business-meta"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Seg a sex · 08h às 17h</p>
+                            <button type="button" class="btn btn-primary btn-block" data-action="book">Agendar horário</button>
                         </div>
-                        <button class="btn btn-primary">Agendar</button>
-                    </div>
+                    </article>
+
+                    <article class="business-card" data-category="dentario" data-location="Vila Madalena, São Paulo" data-services="Avaliação odontológica|Limpeza|Clareamento">
+                        <div class="business-thumb"><svg class="icon icon-xl" aria-hidden="true"><use href="#i-tooth"/></svg></div>
+                        <div class="business-info">
+                            <span class="tag">Demonstrativo · Odontologia</span>
+                            <h3>Consultório Odonto Exemplo</h3>
+                            <p class="business-meta"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Vila Madalena, São Paulo</p>
+                            <p class="business-meta"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Seg a sex · 09h às 18h</p>
+                            <button type="button" class="btn btn-primary btn-block" data-action="book">Agendar horário</button>
+                        </div>
+                    </article>
+
+                    <article class="business-card" data-category="petshop" data-location="Copacabana, Rio de Janeiro" data-services="Banho|Tosa|Consulta veterinária">
+                        <div class="business-thumb"><svg class="icon icon-xl" aria-hidden="true"><use href="#i-paw"/></svg></div>
+                        <div class="business-info">
+                            <span class="tag">Demonstrativo · Pet shop</span>
+                            <h3>Pet Shop Exemplo</h3>
+                            <p class="business-meta"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Copacabana, Rio de Janeiro</p>
+                            <p class="business-meta"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Seg a sáb · 08h às 17h</p>
+                            <button type="button" class="btn btn-primary btn-block" data-action="book">Agendar horário</button>
+                        </div>
+                    </article>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- How it Works -->
-    <section class="how-it-works" id="como-funciona">
-        <div class="container">
-            <h2 class="section-title">Como Funciona</h2>
-            <div class="steps-grid">
-                <div class="step-card">
-                    <div class="step-number">1</div>
-                    <div class="step-icon">
-                        <i class="fas fa-search"></i>
-                    </div>
-                    <h3>Busque</h3>
-                    <p>Encontre o serviço que você precisa na sua região</p>
-                </div>
-                
-                <div class="step-card">
-                    <div class="step-number">2</div>
-                    <div class="step-icon">
-                        <i class="fas fa-calendar-alt"></i>
-                    </div>
-                    <h3>Agende</h3>
-                    <p>Escolha o horário que melhor te atende</p>
-                </div>
-                
-                <div class="step-card">
-                    <div class="step-number">3</div>
-                    <div class="step-icon">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                    <h3>Confirme</h3>
-                    <p>Receba confirmação e lembrete do agendamento</p>
-                </div>
+        <!-- Como funciona -->
+        <section class="section" id="como-funciona" aria-labelledby="titulo-como">
+            <div class="container">
+                <header class="section-header">
+                    <h2 class="section-title" id="titulo-como">Como funciona</h2>
+                    <p class="section-desc">Fluxo previsto para o usuário.</p>
+                </header>
+                <ol class="steps-grid">
+                    <li class="step-card">
+                        <span class="step-number">1</span>
+                        <h3>Busque</h3>
+                        <p>Procure por nome, serviço, cidade ou categoria.</p>
+                    </li>
+                    <li class="step-card">
+                        <span class="step-number">2</span>
+                        <h3>Escolha</h3>
+                        <p>Selecione o serviço, a data e o horário desejados.</p>
+                    </li>
+                    <li class="step-card">
+                        <span class="step-number">3</span>
+                        <h3>Confirme</h3>
+                        <p>Informe seus dados e envie a solicitação de agendamento.</p>
+                    </li>
+                </ol>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Testimonials -->
-    <section class="testimonials">
-        <div class="container">
-            <h2 class="section-title">Mais de 100 mil pessoas usam e aprovam!</h2>
-            
-            <div class="testimonials-grid">
-                <div class="testimonial-card">
-                    <div class="testimonial-content">
-                        <p>"Gostaria de registrar minha enorme satisfação em relação ao Hope Agenda. Tenho uma clínica de estética e o sistema tem me ajudado muito em todas as questões. Só tenho a agradecer!"</p>
+        <!-- Roteiro técnico (substitui a antiga seção comercial com promessas) -->
+        <section class="section section-alt" id="roteiro" aria-labelledby="titulo-roteiro">
+            <div class="container">
+                <header class="section-header">
+                    <h2 class="section-title" id="titulo-roteiro">Situação do projeto</h2>
+                    <p class="section-desc">Transparência sobre o que já existe e o que ainda será desenvolvido.</p>
+                </header>
+                <div class="roadmap-grid">
+                    <div class="roadmap-card">
+                        <h3>Disponível nesta versão (front-end)</h3>
+                        <ul class="check-list">
+                            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Interface responsiva e acessível</li>
+                            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Busca e filtro por categoria na lista demonstrativa</li>
+                            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Formulários de login, cadastro e agendamento com validação</li>
+                        </ul>
                     </div>
-                    <div class="testimonial-author">
-                        <div class="author-avatar">
-                            <i class="fas fa-user"></i>
-                        </div>
-                        <div class="author-info">
-                            <h4>Dra. Eloise Moreira</h4>
-                            <p>Clínica Home Esthetics Brasil</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="testimonial-card">
-                    <div class="testimonial-content">
-                        <p>"Ficou muito fácil marcar hora para ir ao salão. Adorei a ideia."</p>
-                    </div>
-                    <div class="testimonial-author">
-                        <div class="author-avatar">
-                            <i class="fas fa-user"></i>
-                        </div>
-                        <div class="author-info">
-                            <h4>Anna Flávia</h4>
-                            <p>Cliente do Salão Bogart - Rio de Janeiro</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="testimonial-card">
-                    <div class="testimonial-content">
-                        <p>"O Hope Agenda é uma mão na roda. Não consigo mais imaginar ter que ligar para marcar um horário."</p>
-                    </div>
-                    <div class="testimonial-author">
-                        <div class="author-avatar">
-                            <i class="fas fa-user"></i>
-                        </div>
-                        <div class="author-info">
-                            <h4>Danielle Dias</h4>
-                            <p>Cliente do Salão Muccillos - Copacabana</p>
-                        </div>
+                    <div class="roadmap-card">
+                        <h3>Próxima etapa (back-end)</h3>
+                        <ul class="plan-list">
+                            <li>API com Python e Django</li>
+                            <li>Banco de dados PostgreSQL</li>
+                            <li>Autenticação real e cadastro de estabelecimentos</li>
+                            <li>Controle de disponibilidade e conflitos de horário</li>
+                            <li>Persistência dos agendamentos</li>
+                        </ul>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
-    <!-- For Businesses -->
-    <section class="for-businesses" id="parceiros">
-        <div class="container">
-            <div class="business-content">
-                <div class="business-text">
-                    <h2>Prazer, somos a parceira dos negócios de beleza, saúde, dentário e petshop.</h2>
-                    <p>O Hope Agenda é mais que um sistema de gestão completo, tem tudo para você inovar na sua gestão, em um só lugar:</p>
-                    
-                    <ul class="features-list">
-                        <li><i class="fas fa-check"></i> Gestão prática de agenda online</li>
-                        <li><i class="fas fa-check"></i> Controle financeiro completo</li>
-                        <li><i class="fas fa-check"></i> Sistema de pagamentos integrado</li>
-                        <li><i class="fas fa-check"></i> Relatórios e analytics</li>
-                        <li><i class="fas fa-check"></i> App para clientes</li>
-                    </ul>
-                    
-                    <p>Junte-se a mais de 40 mil empreendedores de sucesso e bora dar um up com o Hope Agenda!</p>
-                    
-                    <button class="btn btn-primary btn-large">Teste grátis por 5 dias!</button>
-                </div>
-                
-                <div class="business-image">
-                    <img src="https://via.placeholder.com/500x400/6366F1/FFFFFF?text=Dashboard+Business" alt="Dashboard Business">
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
     <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <div class="footer-logo">
-                        <i class="fas fa-book"></i>
-                        <span>Hope Agenda</span>
-                    </div>
-                    <p>Conectando clientes e profissionais de forma simples e eficiente.</p>
-                    <div class="social-links">
-                        <a href="#"><i class="fab fa-facebook"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-linkedin"></i></a>
-                    </div>
-                </div>
-                
-                <div class="footer-section">
-                    <h3>Dúvidas</h3>
-                    <ul>
-                        <li><a href="#">Perguntas Frequentes</a></li>
-                        <li><a href="#">Fale Conosco</a></li>
-                        <li><a href="#">Termo de Uso</a></li>
-                    </ul>
-                </div>
-                
-                <div class="footer-section">
-                    <h3>Institucional</h3>
-                    <ul>
-                        <li><a href="#">Sobre Nós</a></li>
-                        <li><a href="#">Blog</a></li>
-                        <li><a href="#">Política de Privacidade</a></li>
-                        <li><a href="#">Cadastre seu Estabelecimento</a></li>
-                    </ul>
-                </div>
-                
-                <div class="footer-section">
-                    <h3>Baixe o App</h3>
-                    <div class="app-downloads">
-                        <a href="#" class="app-download">
-                            <i class="fab fa-google-play"></i>
-                            <span>Google Play</span>
-                        </a>
-                        <a href="#" class="app-download">
-                            <i class="fab fa-apple"></i>
-                            <span>Apple Store</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="footer-bottom">
-                <p>&copy; 2026 Desenvolvedora Neidiman Raposo — Todos os direitos reservados.</p>
-            </div>
+        <div class="container footer-content">
+            <p class="footer-text">&copy; 2026 Desenvolvedora Neidiman Raposo — Todos os direitos reservados.</p>
+            <p class="footer-text">Desenvolvido com ❤️ e muito chocolate!</p>
         </div>
     </footer>
+
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Voltar ao topo">
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+    </button>
+
+    <!-- Região de avisos (toasts) lida por leitores de tela -->
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
 
     <script src="script.js"></script>
 </body>

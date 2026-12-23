@@ -1,845 +1,485 @@
-// Sistema de Agendamento - Hope Agenda
+/* ==========================================================================
+   Hope Agenda — Lógica de interface (JavaScript puro)
+   Versão de demonstração: não há back-end; nada é enviado nem armazenado.
+   Os estilos que antes eram injetados por este arquivo agora ficam em styles.css.
+   ========================================================================== */
 document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
 
-    // ===== NAVEGAÇÃO MOBILE =====
-    const navToggle = document.querySelector('.nav-toggle');
-    const navMenu = document.querySelector('.nav-menu');
+    // Preferência do usuário por menos movimento (usada nas animações)
+    const reduzMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (navToggle) {
-        navToggle.addEventListener('click', function () {
-            navMenu.classList.toggle('active');
-            navToggle.classList.toggle('active');
-        });
-    }
+    // ===== AVISOS (TOASTS) =====
+    const regiaoAvisos = document.getElementById('toast-region');
 
-    // ===== SCROLL SUAVE =====
-    const navLinks = document.querySelectorAll('.nav-link');
-
-    navLinks.forEach(link => {
-        link.addEventListener('click', function (e) {
-            e.preventDefault();
-            const targetId = this.getAttribute('href');
-            const targetSection = document.querySelector(targetId);
-
-            if (targetSection) {
-                targetSection.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-        });
-    });
-
-    // ===== HEADER SCROLL EFFECT =====
-    const header = document.querySelector('.header');
-
-    window.addEventListener('scroll', function () {
-        if (window.scrollY > 100) {
-            header.classList.add('scrolled');
-        } else {
-            header.classList.remove('scrolled');
-        }
-    });
-
-    // ===== BUSCA DINÂMICA =====
-    const searchInput = document.querySelector('.search-input');
-    const searchBtn = document.querySelector('.search-btn');
-
-    if (searchBtn) {
-        searchBtn.addEventListener('click', function () {
-            const searchTerm = searchInput.value.trim();
-            if (searchTerm) {
-                performSearch(searchTerm);
-            }
-        });
-    }
-
-    if (searchInput) {
-        searchInput.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
-                const searchTerm = this.value.trim();
-                if (searchTerm) {
-                    performSearch(searchTerm);
-                }
-            }
-        });
-    }
-
-    function performSearch(term) {
-        console.log('Buscando por:', term);
-        showNotification(`Buscando por: ${term}`, 'info');
-
-        setTimeout(() => {
-            showNotification('Encontramos 15 estabelecimentos para você!', 'success');
-        }, 1000);
-    }
-
-    // ===== CATEGORIAS INTERATIVAS =====
-    const categoryCards = document.querySelectorAll('.category-card');
-
-    categoryCards.forEach(card => {
-        card.addEventListener('click', function () {
-            const category = this.getAttribute('data-category');
-            filterByCategory(category, this);
-        });
-    });
-
-    function filterByCategory(category, clickedCard) {
-        categoryCards.forEach(card => card.classList.remove('selected'));
-
-        if (clickedCard) {
-            clickedCard.classList.add('selected');
-        }
-
-        showNotification(`Filtrando por: ${category}`, 'info');
-
-        setTimeout(() => {
-            showNotification(`Mostrando estabelecimentos de ${category}`, 'success');
-        }, 500);
-    }
-
-    // ===== BOTÕES DE LOGIN E CADASTRO =====
-    const entrarBtn = document.querySelector('.nav-buttons .btn-outline');
-    const cadastrarBtn = document.querySelector('.nav-buttons .btn-primary');
-
-    if (entrarBtn && entrarBtn.textContent.includes('Entrar')) {
-        entrarBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            openLoginModal();
-        });
-    }
-
-    if (cadastrarBtn && cadastrarBtn.textContent.includes('Cadastrar')) {
-        cadastrarBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            openRegisterModal();
-        });
-    }
-
-    // ===== BOTÕES DE AGENDAMENTO =====
-    const agendarButtons = document.querySelectorAll('.btn-primary');
-
-    agendarButtons.forEach(button => {
-        if (button.textContent.includes('Agendar')) {
-            button.addEventListener('click', function (e) {
-                e.preventDefault();
-                const businessCard = this.closest('.business-card');
-                const businessName = businessCard.querySelector('h3').textContent;
-
-                openBookingModal(businessName);
-            });
-        }
-    });
-
-    // ===== MODAL DE LOGIN =====
-    function openLoginModal() {
-        const modal = document.createElement('div');
-        modal.className = 'booking-modal';
-        modal.innerHTML = `
-            <div class="modal-overlay">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h3>Entrar na sua conta</h3>
-                        <button class="modal-close">&times;</button>
-                    </div>
-                    <div class="modal-body">
-                        <form class="booking-form" id="loginForm">
-                            <div class="form-group">
-                                <label>Email</label>
-                                <input type="email" required placeholder="seu@email.com">
-                            </div>
-                            <div class="form-group">
-                                <label>Senha</label>
-                                <input type="password" required placeholder="Digite sua senha">
-                            </div>
-                            <div class="form-group" style="flex-direction: row; justify-content: space-between; align-items: center;">
-                                <label style="margin: 0;">
-                                    <input type="checkbox" style="width: auto; margin-right: 8px;"> Lembrar-me
-                                </label>
-                                <a href="#" style="color: #EF9A9A; text-decoration: none; font-size: 14px;">Esqueci minha senha</a>
-                            </div>
-                            <div class="form-actions">
-                                <button type="button" class="btn btn-outline modal-cancel">Cancelar</button>
-                                <button type="submit" class="btn btn-primary">Entrar</button>
-                            </div>
-                            <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(239, 154, 154, 0.18);">
-                                <p style="color: #D6B8C1; margin: 0;">Não tem uma conta? <a href="#" id="switchToRegister" style="color: #EF9A9A; text-decoration: none; font-weight: 500;">Cadastre-se</a></p>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        document.body.appendChild(modal);
-
-        const closeBtn = modal.querySelector('.modal-close');
-        const cancelBtn = modal.querySelector('.modal-cancel');
-        const overlay = modal.querySelector('.modal-overlay');
-
-        function closeModal() {
-            modal.remove();
-        }
-
-        closeBtn.addEventListener('click', closeModal);
-        cancelBtn.addEventListener('click', closeModal);
-        overlay.addEventListener('click', function (e) {
-            if (e.target === overlay) {
-                closeModal();
-            }
-        });
-
-        const form = modal.querySelector('#loginForm');
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            if (validateForm(form)) {
-                showNotification('Entrando...', 'info');
-
-                setTimeout(() => {
-                    closeModal();
-                    showNotification('Login realizado com sucesso! Bem-vindo de volta!', 'success');
-                }, 1500);
-            }
-        });
-
-        const switchToRegister = modal.querySelector('#switchToRegister');
-        switchToRegister.addEventListener('click', function (e) {
-            e.preventDefault();
-            closeModal();
-            setTimeout(() => {
-                openRegisterModal();
-            }, 300);
-        });
-    }
-
-    // ===== MODAL DE CADASTRO =====
-    function openRegisterModal() {
-        const modal = document.createElement('div');
-        modal.className = 'booking-modal';
-        modal.innerHTML = `
-            <div class="modal-overlay">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h3>Criar uma conta</h3>
-                        <button class="modal-close">&times;</button>
-                    </div>
-                    <div class="modal-body">
-                        <form class="booking-form" id="registerForm">
-                            <div class="form-group">
-                                <label>Nome completo</label>
-                                <input type="text" required placeholder="Seu nome completo">
-                            </div>
-                            <div class="form-group">
-                                <label>Email</label>
-                                <input type="email" required placeholder="seu@email.com">
-                            </div>
-                            <div class="form-group">
-                                <label>Telefone</label>
-                                <input type="tel" required placeholder="(00) 00000-0000">
-                            </div>
-                            <div class="form-group">
-                                <label>Senha</label>
-                                <input type="password" required placeholder="Mínimo 8 caracteres" minlength="8">
-                            </div>
-                            <div class="form-group">
-                                <label>Confirmar senha</label>
-                                <input type="password" required placeholder="Digite a senha novamente">
-                            </div>
-                            <div class="form-group" style="flex-direction: row; align-items: flex-start;">
-                                <input type="checkbox" required style="width: auto; margin-right: 8px; margin-top: 4px;">
-                                <label style="margin: 0; font-size: 14px; color: #F2DADA;">Concordo com os <a href="#" style="color: #EF9A9A;">termos de uso</a> e <a href="#" style="color: #EF9A9A;">política de privacidade</a></label>
-                            </div>
-                            <div class="form-actions">
-                                <button type="button" class="btn btn-outline modal-cancel">Cancelar</button>
-                                <button type="submit" class="btn btn-primary">Cadastrar</button>
-                            </div>
-                            <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(239, 154, 154, 0.18);">
-                                <p style="color: #D6B8C1; margin: 0;">Já tem uma conta? <a href="#" id="switchToLogin" style="color: #EF9A9A; text-decoration: none; font-weight: 500;">Entrar</a></p>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        document.body.appendChild(modal);
-
-        const phoneInput = modal.querySelector('input[type="tel"]');
-        if (phoneInput) {
-            applyPhoneMask(phoneInput);
-        }
-
-        const passwordInput = modal.querySelector('input[type="password"][placeholder*="Mínimo"]');
-        const confirmPasswordInput = modal.querySelector('input[type="password"][placeholder*="Digite a senha"]');
-
-        if (confirmPasswordInput) {
-            confirmPasswordInput.addEventListener('blur', function () {
-                if (passwordInput.value !== this.value) {
-                    this.classList.add('error');
-                    showNotification('As senhas não coincidem!', 'error');
-                } else {
-                    this.classList.remove('error');
-                }
-            });
-        }
-
-        const closeBtn = modal.querySelector('.modal-close');
-        const cancelBtn = modal.querySelector('.modal-cancel');
-        const overlay = modal.querySelector('.modal-overlay');
-
-        function closeModal() {
-            modal.remove();
-        }
-
-        closeBtn.addEventListener('click', closeModal);
-        cancelBtn.addEventListener('click', closeModal);
-        overlay.addEventListener('click', function (e) {
-            if (e.target === overlay) {
-                closeModal();
-            }
-        });
-
-        const form = modal.querySelector('#registerForm');
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            if (passwordInput.value !== confirmPasswordInput.value) {
-                showNotification('As senhas não coincidem!', 'error');
-                return;
-            }
-
-            if (validateForm(form)) {
-                showNotification('Criando sua conta...', 'info');
-
-                setTimeout(() => {
-                    closeModal();
-                    showNotification('Conta criada com sucesso! Bem-vindo ao Hope Agenda!', 'success');
-                }, 1500);
-            }
-        });
-
-        const switchToLogin = modal.querySelector('#switchToLogin');
-        switchToLogin.addEventListener('click', function (e) {
-            e.preventDefault();
-            closeModal();
-            setTimeout(() => {
-                openLoginModal();
-            }, 300);
-        });
-    }
-
-    // ===== MODAL DE AGENDAMENTO =====
-    function openBookingModal(businessName) {
-        const modal = document.createElement('div');
-        modal.className = 'booking-modal';
-        modal.innerHTML = `
-            <div class="modal-overlay">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h3>Agendar - ${businessName}</h3>
-                        <button class="modal-close">&times;</button>
-                    </div>
-                    <div class="modal-body">
-                        <form class="booking-form">
-                            <div class="form-group">
-                                <label>Serviço</label>
-                                <select required>
-                                    <option value="">Selecione um serviço</option>
-                                    <option value="consulta">Consulta</option>
-                                    <option value="exame">Exame</option>
-                                    <option value="procedimento">Procedimento</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Data</label>
-                                <input type="date" required>
-                            </div>
-                            <div class="form-group">
-                                <label>Horário</label>
-                                <select required>
-                                    <option value="">Selecione um horário</option>
-                                    <option value="09:00">09:00</option>
-                                    <option value="10:00">10:00</option>
-                                    <option value="11:00">11:00</option>
-                                    <option value="14:00">14:00</option>
-                                    <option value="15:00">15:00</option>
-                                    <option value="16:00">16:00</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Nome completo</label>
-                                <input type="text" required>
-                            </div>
-                            <div class="form-group">
-                                <label>Telefone</label>
-                                <input type="tel" required>
-                            </div>
-                            <div class="form-group">
-                                <label>Email</label>
-                                <input type="email" required>
-                            </div>
-                            <div class="form-actions">
-                                <button type="button" class="btn btn-outline modal-cancel">Cancelar</button>
-                                <button type="submit" class="btn btn-primary">Confirmar Agendamento</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        document.body.appendChild(modal);
-
-        const phoneInput = modal.querySelector('input[type="tel"]');
-        if (phoneInput) {
-            applyPhoneMask(phoneInput);
-        }
-
-        const closeBtn = modal.querySelector('.modal-close');
-        const cancelBtn = modal.querySelector('.modal-cancel');
-        const overlay = modal.querySelector('.modal-overlay');
-
-        function closeModal() {
-            modal.remove();
-        }
-
-        closeBtn.addEventListener('click', closeModal);
-        cancelBtn.addEventListener('click', closeModal);
-        overlay.addEventListener('click', function (e) {
-            if (e.target === overlay) {
-                closeModal();
-            }
-        });
-
-        const form = modal.querySelector('.booking-form');
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            if (validateForm(form)) {
-                showNotification('Processando agendamento...', 'info');
-
-                setTimeout(() => {
-                    closeModal();
-                    showNotification('Agendamento confirmado! Você receberá um email de confirmação.', 'success');
-                }, 1500);
-            }
-        });
-    }
-
-    // ===== NOTIFICAÇÕES =====
+    /** Exibe um aviso temporário. Usa textContent, evitando injeção de HTML. */
     function showNotification(message, type = 'info') {
-        const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
-        notification.innerHTML = `
-            <div class="notification-content">
-                <span class="notification-message">${message}</span>
-                <button class="notification-close">&times;</button>
-            </div>
-        `;
+        const aviso = document.createElement('div');
+        aviso.className = 'notification notification-' + type;
 
-        document.body.appendChild(notification);
+        const conteudo = document.createElement('div');
+        conteudo.className = 'notification-content';
 
-        setTimeout(() => {
-            notification.classList.add('show');
-        }, 100);
+        const texto = document.createElement('span');
+        texto.className = 'notification-message';
+        texto.textContent = message;
 
-        const closeBtn = notification.querySelector('.notification-close');
-        closeBtn.addEventListener('click', () => {
-            notification.classList.remove('show');
-            setTimeout(() => {
-                notification.remove();
-            }, 300);
-        });
+        const fechar = document.createElement('button');
+        fechar.type = 'button';
+        fechar.className = 'notification-close';
+        fechar.setAttribute('aria-label', 'Fechar aviso');
+        fechar.textContent = '\u00D7';
 
-        setTimeout(() => {
-            if (notification.parentNode) {
-                notification.classList.remove('show');
-                setTimeout(() => {
-                    if (notification.parentNode) {
-                        notification.remove();
-                    }
-                }, 300);
-            }
-        }, 5000);
+        conteudo.append(texto, fechar);
+        aviso.appendChild(conteudo);
+        regiaoAvisos.appendChild(aviso);
+
+        function remover() {
+            aviso.classList.remove('show');
+            setTimeout(() => aviso.remove(), 300);
+        }
+
+        fechar.addEventListener('click', remover);
+        requestAnimationFrame(() => aviso.classList.add('show'));
+        setTimeout(remover, 5000);
     }
 
-    // ===== ANIMAÇÕES DE SCROLL =====
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
+    // ===== MENU MOBILE =====
+    const navToggle = document.getElementById('nav-toggle');
+    const navMenu = document.getElementById('nav-menu');
 
-    const observer = new IntersectionObserver(function (entries) {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('animate-in');
-            }
+    function setMenu(aberto) {
+        navMenu.classList.toggle('open', aberto);
+        navToggle.setAttribute('aria-expanded', String(aberto));
+        navToggle.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
+    }
+
+    navToggle.addEventListener('click', () => setMenu(!navMenu.classList.contains('open')));
+
+    // Fecha o menu com Esc, ao clicar fora ou ao ampliar a tela
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navMenu.classList.contains('open')) {
+            setMenu(false);
+            navToggle.focus();
+        }
+    });
+    document.addEventListener('click', (e) => {
+        if (navMenu.classList.contains('open') && !navMenu.contains(e.target) && !navToggle.contains(e.target)) {
+            setMenu(false);
+        }
+    });
+    window.matchMedia('(min-width: 861px)').addEventListener('change', () => setMenu(false));
+
+    // ===== ROLAGEM SUAVE ENTRE SEÇÕES =====
+    document.querySelectorAll('.nav-link, .nav-logo').forEach((link) => {
+        link.addEventListener('click', (e) => {
+            const alvo = document.querySelector(link.getAttribute('href'));
+            if (!alvo) return;
+            e.preventDefault();
+            alvo.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth', block: 'start' });
+            setMenu(false);
         });
-    }, observerOptions);
-
-    const animateElements = document.querySelectorAll('.category-card, .business-card, .step-card, .testimonial-card');
-    animateElements.forEach(el => {
-        observer.observe(el);
     });
 
-    // ===== TESTEMUNHOS AUTOMÁTICOS =====
-    const testimonialCards = document.querySelectorAll('.testimonial-card');
-    let currentTestimonial = 0;
+    // ===== CABEÇALHO E BOTÃO "VOLTAR AO TOPO" =====
+    const header = document.getElementById('header');
+    const voltarTopo = document.getElementById('back-to-top');
 
-    function rotateTestimonials() {
-        testimonialCards.forEach((card, index) => {
-            card.style.opacity = index === currentTestimonial ? '1' : '0.6';
-            card.style.transform = index === currentTestimonial ? 'scale(1.03)' : 'scale(1)';
+    function aoRolar() {
+        header.classList.toggle('scrolled', window.scrollY > 20);
+        voltarTopo.classList.toggle('show', window.scrollY > 300);
+    }
+    window.addEventListener('scroll', aoRolar, { passive: true });
+    aoRolar();
+
+    voltarTopo.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: reduzMovimento ? 'auto' : 'smooth' });
+    });
+
+    // ===== BUSCA E FILTRO (sobre os estabelecimentos demonstrativos) =====
+    const formBusca = document.getElementById('search-form');
+    const campoBusca = document.getElementById('search-input');
+    const cartoesCategoria = document.querySelectorAll('.category-card');
+    const cartoesEmpresa = document.querySelectorAll('.business-card');
+    const statusResultados = document.getElementById('results-status');
+    let categoriaAtiva = '';
+
+    /** Remove acentos e caixa para comparar textos em português. */
+    function normalizar(texto) {
+        return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    /** Aplica busca por texto e categoria sobre os cards da página. */
+    function aplicarFiltros() {
+        const termo = normalizar(campoBusca.value.trim());
+        let visiveis = 0;
+
+        cartoesEmpresa.forEach((card) => {
+            const textoCard = normalizar(
+                card.querySelector('h3').textContent + ' ' +
+                card.dataset.location + ' ' +
+                card.dataset.services.replace(/\|/g, ' ') + ' ' +
+                card.dataset.category
+            );
+            const passaTexto = !termo || textoCard.includes(termo);
+            const passaCategoria = !categoriaAtiva || card.dataset.category === categoriaAtiva;
+            const mostrar = passaTexto && passaCategoria;
+            card.hidden = !mostrar;
+            if (mostrar) visiveis++;
         });
 
-        currentTestimonial = (currentTestimonial + 1) % testimonialCards.length;
+        statusResultados.textContent = visiveis === 0
+            ? 'Nenhum estabelecimento demonstrativo encontrado para este filtro.'
+            : visiveis + (visiveis === 1 ? ' estabelecimento demonstrativo exibido.' : ' estabelecimentos demonstrativos exibidos.');
+        return visiveis;
     }
 
-    if (testimonialCards.length > 1) {
-        setInterval(rotateTestimonials, 5000);
-    }
+    formBusca.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const total = aplicarFiltros();
+        document.getElementById('estabelecimentos').scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' });
+        if (total === 0) showNotification('Nenhum resultado encontrado.', 'info');
+    });
+
+    cartoesCategoria.forEach((card) => {
+        card.addEventListener('click', () => {
+            const categoria = card.dataset.category;
+            // Clicar novamente na categoria ativa limpa o filtro
+            categoriaAtiva = categoriaAtiva === categoria ? '' : categoria;
+            cartoesCategoria.forEach((c) => {
+                const ativo = c.dataset.category === categoriaAtiva;
+                c.classList.toggle('selected', ativo);
+                c.setAttribute('aria-pressed', String(ativo));
+            });
+            aplicarFiltros();
+        });
+    });
 
     // ===== VALIDAÇÃO DE FORMULÁRIOS =====
+    /** Valida os campos obrigatórios e exibe a mensagem junto de cada campo. */
     function validateForm(form) {
-        const inputs = form.querySelectorAll('input[required], select[required]');
-        let isValid = true;
+        let valido = true;
+        let primeiroInvalido = null;
 
-        inputs.forEach(input => {
-            if (!input.value.trim()) {
-                input.classList.add('error');
-                isValid = false;
-            } else {
-                input.classList.remove('error');
+        form.querySelectorAll('input[required], select[required]').forEach((campo) => {
+            limparErro(campo);
+            let mensagem = '';
+
+            if (campo.type === 'checkbox') {
+                if (!campo.checked) mensagem = 'Este campo é obrigatório.';
+            } else if (!campo.value.trim()) {
+                mensagem = 'Preencha este campo.';
+            } else if (!campo.checkValidity()) {
+                mensagem = campo.validationMessage || 'Valor inválido.';
+            } else if (campo.type === 'tel' && campo.value.replace(/\D/g, '').length < 10) {
+                mensagem = 'Informe um telefone com DDD.';
+            }
+
+            if (mensagem) {
+                mostrarErro(campo, mensagem);
+                valido = false;
+                if (!primeiroInvalido) primeiroInvalido = campo;
             }
         });
 
-        return isValid;
+        if (primeiroInvalido) primeiroInvalido.focus();
+        return valido;
+    }
+
+    function mostrarErro(campo, mensagem) {
+        campo.classList.add('error');
+        campo.setAttribute('aria-invalid', 'true');
+        const aviso = document.createElement('span');
+        aviso.className = 'field-error';
+        aviso.id = campo.id + '-erro';
+        aviso.textContent = mensagem;
+        campo.setAttribute('aria-describedby', aviso.id);
+        campo.parentElement.appendChild(aviso);
+    }
+
+    function limparErro(campo) {
+        campo.classList.remove('error');
+        campo.removeAttribute('aria-invalid');
+        campo.removeAttribute('aria-describedby');
+        const antigo = campo.parentElement.querySelector('.field-error');
+        if (antigo) antigo.remove();
     }
 
     // ===== MÁSCARA DE TELEFONE =====
     function applyPhoneMask(input) {
-        input.addEventListener('input', function (e) {
-            let value = e.target.value.replace(/\D/g, '');
-            value = value.replace(/(\d{2})(\d)/, '($1) $2');
-            value = value.replace(/(\d{5})(\d)/, '$1-$2');
-            value = value.replace(/(-\d{4})\d+?$/, '$1');
-            e.target.value = value;
+        input.addEventListener('input', (e) => {
+            let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+            v = v.replace(/^(\d{2})(\d)/, '($1) $2');
+            v = v.replace(/(\d{5})(\d{1,4})$/, '$1-$2');
+            e.target.value = v;
         });
     }
 
-    const phoneInputs = document.querySelectorAll('input[type="tel"]');
-    phoneInputs.forEach(applyPhoneMask);
+    // ===== MODAIS (baseados em <dialog>: foco preso, Esc e fundo inertes nativos) =====
+    let contadorModal = 0;
 
-    // ===== LAZY LOADING DE IMAGENS =====
-    const images = document.querySelectorAll('img[data-src]');
+    /**
+     * Cria um modal acessível.
+     * @param {string} titulo   Título do modal.
+     * @param {Node}   conteudo Corpo (formulário) já montado.
+     * @param {Element} origem  Elemento que abriu o modal (recebe o foco ao fechar).
+     */
+    function abrirModal(titulo, conteudo, origem) {
+        const dialogo = document.createElement('dialog');
+        dialogo.className = 'modal';
+        const idTitulo = 'modal-titulo-' + (++contadorModal);
+        dialogo.setAttribute('aria-labelledby', idTitulo);
 
-    const imageObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const img = entry.target;
-                img.src = img.dataset.src;
-                img.classList.remove('lazy');
-                imageObserver.unobserve(img);
+        const cabecalho = document.createElement('div');
+        cabecalho.className = 'modal-header';
+        const h2 = document.createElement('h2');
+        h2.id = idTitulo;
+        h2.textContent = titulo;
+        const fechar = document.createElement('button');
+        fechar.type = 'button';
+        fechar.className = 'modal-close';
+        fechar.setAttribute('aria-label', 'Fechar');
+        fechar.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>';
+        cabecalho.append(h2, fechar);
+
+        const corpo = document.createElement('div');
+        corpo.className = 'modal-body';
+        corpo.appendChild(conteudo);
+
+        dialogo.append(cabecalho, corpo);
+        document.body.appendChild(dialogo);
+
+        const fecharModal = () => dialogo.close();
+        fechar.addEventListener('click', fecharModal);
+        dialogo.querySelectorAll('.modal-cancel').forEach((b) => b.addEventListener('click', fecharModal));
+        // Clique no fundo (fora da caixa) fecha o modal
+        dialogo.addEventListener('click', (e) => { if (e.target === dialogo) fecharModal(); });
+        dialogo.addEventListener('close', () => {
+            dialogo.remove();
+            if (origem && document.contains(origem)) origem.focus();
+        });
+
+        dialogo.showModal();
+        return { dialogo, fecharModal };
+    }
+
+    /** Monta um campo de formulário com label associado. */
+    function criarCampo(rotulo, atributos) {
+        const grupo = document.createElement('div');
+        grupo.className = 'form-group';
+        const id = 'campo-' + (++contadorModal);
+        const label = document.createElement('label');
+        label.htmlFor = id;
+        label.textContent = rotulo;
+        const input = document.createElement('input');
+        input.id = id;
+        Object.entries(atributos).forEach(([k, v]) => input.setAttribute(k, v));
+        grupo.append(label, input);
+        return { grupo, input };
+    }
+
+    function criarSelect(rotulo, opcoes, placeholder) {
+        const grupo = document.createElement('div');
+        grupo.className = 'form-group';
+        const id = 'campo-' + (++contadorModal);
+        const label = document.createElement('label');
+        label.htmlFor = id;
+        label.textContent = rotulo;
+        const select = document.createElement('select');
+        select.id = id;
+        select.required = true;
+        const vazio = document.createElement('option');
+        vazio.value = '';
+        vazio.textContent = placeholder;
+        select.appendChild(vazio);
+        opcoes.forEach((o) => {
+            const opt = document.createElement('option');
+            opt.value = o;
+            opt.textContent = o;
+            select.appendChild(opt);
+        });
+        grupo.append(label, select);
+        return { grupo, select };
+    }
+
+    function criarNota(texto) {
+        const p = document.createElement('p');
+        p.className = 'modal-note';
+        p.textContent = texto;
+        return p;
+    }
+
+    function criarAcoes(textoConfirmar) {
+        const div = document.createElement('div');
+        div.className = 'form-actions';
+        div.innerHTML =
+            '<button type="button" class="btn btn-outline modal-cancel">Cancelar</button>' +
+            '<button type="submit" class="btn btn-primary"></button>';
+        div.querySelector('[type="submit"]').textContent = textoConfirmar;
+        return div;
+    }
+
+    function criarForm() {
+        const form = document.createElement('form');
+        form.className = 'booking-form';
+        form.noValidate = true; // a validação é feita por validateForm, com mensagens próprias
+        return form;
+    }
+
+    // ----- Login -----
+    function openLoginModal(origem) {
+        const form = criarForm();
+        const email = criarCampo('E-mail', { type: 'email', required: '', placeholder: 'seu@email.com', autocomplete: 'email' });
+        const senha = criarCampo('Senha', { type: 'password', required: '', autocomplete: 'current-password' });
+
+        const troca = document.createElement('p');
+        troca.className = 'form-switch';
+        troca.append('Não tem uma conta? ');
+        const botaoTroca = document.createElement('button');
+        botaoTroca.type = 'button';
+        botaoTroca.className = 'link-button';
+        botaoTroca.textContent = 'Cadastre-se';
+        troca.appendChild(botaoTroca);
+
+        form.append(
+            criarNota('Demonstração: o login ainda não é real. A autenticação será implementada com Django.'),
+            email.grupo, senha.grupo, criarAcoes('Entrar'), troca
+        );
+
+        const { fecharModal } = abrirModal('Entrar na sua conta', form, origem);
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!validateForm(form)) return;
+            fecharModal();
+            showNotification('Login simulado. Nenhuma sessão foi criada (demonstração).', 'success');
+        });
+        botaoTroca.addEventListener('click', () => { fecharModal(); openRegisterModal(origem); });
+    }
+
+    // ----- Cadastro -----
+    function openRegisterModal(origem) {
+        const form = criarForm();
+        const nome = criarCampo('Nome completo', { type: 'text', required: '', autocomplete: 'name' });
+        const email = criarCampo('E-mail', { type: 'email', required: '', placeholder: 'seu@email.com', autocomplete: 'email' });
+        const tel = criarCampo('Telefone', { type: 'tel', required: '', placeholder: '(00) 00000-0000', autocomplete: 'tel' });
+        const senha = criarCampo('Senha', { type: 'password', required: '', minlength: '8', placeholder: 'Mínimo de 8 caracteres', autocomplete: 'new-password' });
+        const confirma = criarCampo('Confirmar senha', { type: 'password', required: '', autocomplete: 'new-password' });
+        applyPhoneMask(tel.input);
+
+        // Aceite dos termos (as páginas de termos ainda não existem)
+        const aceite = document.createElement('div');
+        aceite.className = 'form-group form-inline';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.id = 'campo-' + (++contadorModal);
+        chk.required = true;
+        const lbl = document.createElement('label');
+        lbl.htmlFor = chk.id;
+        lbl.textContent = 'Entendo que este cadastro é apenas uma demonstração.';
+        aceite.append(chk, lbl);
+
+        const troca = document.createElement('p');
+        troca.className = 'form-switch';
+        troca.append('Já tem uma conta? ');
+        const botaoTroca = document.createElement('button');
+        botaoTroca.type = 'button';
+        botaoTroca.className = 'link-button';
+        botaoTroca.textContent = 'Entrar';
+        troca.appendChild(botaoTroca);
+
+        form.append(
+            criarNota('Demonstração: os dados informados não são enviados nem armazenados.'),
+            nome.grupo, email.grupo, tel.grupo, senha.grupo, confirma.grupo, aceite,
+            criarAcoes('Cadastrar'), troca
+        );
+
+        const { fecharModal } = abrirModal('Criar uma conta', form, origem);
+
+        // Confere a confirmação de senha ao sair do campo
+        confirma.input.addEventListener('blur', () => {
+            limparErro(confirma.input);
+            if (confirma.input.value && confirma.input.value !== senha.input.value) {
+                mostrarErro(confirma.input, 'As senhas não coincidem.');
             }
         });
-    });
 
-    images.forEach(img => imageObserver.observe(img));
-
-    // ===== BOTÃO VOLTAR AO TOPO =====
-    const backToTopBtn = document.createElement('button');
-    backToTopBtn.className = 'back-to-top';
-    backToTopBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
-    document.body.appendChild(backToTopBtn);
-
-    window.addEventListener('scroll', function () {
-        if (window.scrollY > 300) {
-            backToTopBtn.classList.add('show');
-        } else {
-            backToTopBtn.classList.remove('show');
-        }
-    });
-
-    backToTopBtn.addEventListener('click', function () {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const okCampos = validateForm(form);
+            if (okCampos && senha.input.value !== confirma.input.value) {
+                limparErro(confirma.input);
+                mostrarErro(confirma.input, 'As senhas não coincidem.');
+                confirma.input.focus();
+                return;
+            }
+            if (!okCampos) return;
+            fecharModal();
+            showNotification('Cadastro simulado. Nenhuma conta foi criada (demonstração).', 'success');
         });
+        botaoTroca.addEventListener('click', () => { fecharModal(); openLoginModal(origem); });
+    }
+
+    // ----- Agendamento -----
+    function openBookingModal(card, origem) {
+        const nomeEstab = card.querySelector('h3').textContent;
+        const servicos = card.dataset.services.split('|');
+        const hoje = new Date();
+        // Data mínima = hoje, no fuso local (formato AAAA-MM-DD)
+        const minData = hoje.getFullYear() + '-' +
+            String(hoje.getMonth() + 1).padStart(2, '0') + '-' +
+            String(hoje.getDate()).padStart(2, '0');
+
+        const form = criarForm();
+        const servico = criarSelect('Serviço', servicos, 'Selecione um serviço');
+        const data = criarCampo('Data', { type: 'date', required: '', min: minData });
+        const horario = criarSelect('Horário', ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00'], 'Selecione um horário');
+        const nome = criarCampo('Nome completo', { type: 'text', required: '', autocomplete: 'name' });
+        const tel = criarCampo('Telefone', { type: 'tel', required: '', placeholder: '(00) 00000-0000', autocomplete: 'tel' });
+        const email = criarCampo('E-mail', { type: 'email', required: '', autocomplete: 'email' });
+        applyPhoneMask(tel.input);
+
+        form.append(
+            criarNota('Demonstração: a disponibilidade é fictícia e o agendamento não é salvo.'),
+            servico.grupo, data.grupo, horario.grupo, nome.grupo, tel.grupo, email.grupo,
+            criarAcoes('Confirmar agendamento')
+        );
+
+        const { fecharModal } = abrirModal('Agendar — ' + nomeEstab, form, origem);
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!validateForm(form)) return;
+            fecharModal();
+            showNotification('Solicitação simulada para ' + nomeEstab + '. Nada foi salvo (demonstração).', 'success');
+        });
+    }
+
+    // ===== BOTÕES QUE ABREM OS MODAIS (identificados por data-action) =====
+    document.addEventListener('click', (e) => {
+        const botao = e.target.closest('[data-action]');
+        if (!botao) return;
+        const acao = botao.dataset.action;
+
+        if (acao === 'login' || acao === 'register') setMenu(false);
+        if (acao === 'login') openLoginModal(botao);
+        else if (acao === 'register') openRegisterModal(botao);
+        else if (acao === 'book') openBookingModal(botao.closest('.business-card'), botao);
     });
 
-    console.log('Hope Agenda - Sistema de Agendamento carregado com sucesso!');
+    // ===== ANIMAÇÃO DE ENTRADA AO ROLAR (desativada com movimento reduzido) =====
+    const elementosAnimados = document.querySelectorAll('.category-card, .business-card, .step-card, .roadmap-card');
+    if (!reduzMovimento && 'IntersectionObserver' in window) {
+        const observador = new IntersectionObserver((entradas) => {
+            entradas.forEach((entrada) => {
+                if (entrada.isIntersecting) {
+                    entrada.target.classList.add('animate-in');
+                    observador.unobserve(entrada.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        elementosAnimados.forEach((el) => { el.classList.add('reveal'); observador.observe(el); });
+    }
 
-    setTimeout(() => {
-        showNotification('Bem-vindo ao Hope Agenda! Encontre e agende seus serviços favoritos.', 'success');
-    }, 1000);
+    aplicarFiltros();
 });
-
-// ===== ESTILOS ADICIONAIS VIA CSS =====
-const additionalStyles = `
-    .booking-modal {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 10000;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .modal-overlay {
-        position: absolute;
-        inset: 0;
-        background: rgba(12, 10, 34, 0.65);
-        backdrop-filter: blur(6px);
-    }
-
-    .modal-content {
-        background: linear-gradient(180deg, #2B245F 0%, #231B52 100%);
-        border: 1px solid rgba(239, 154, 154, 0.22);
-        border-radius: 18px;
-        max-width: 500px;
-        width: 90%;
-        max-height: 90vh;
-        overflow-y: auto;
-        position: relative;
-        z-index: 1;
-        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45);
-    }
-
-    .modal-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 24px;
-        border-bottom: 1px solid rgba(239, 154, 154, 0.16);
-    }
-
-    .modal-header h3 {
-        margin: 0;
-        color: #FFF7F7;
-    }
-
-    .modal-close {
-        background: none;
-        border: none;
-        font-size: 24px;
-        cursor: pointer;
-        color: #D6B8C1;
-        padding: 0;
-        width: 30px;
-        height: 30px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        transition: all 0.3s ease;
-    }
-
-    .modal-close:hover {
-        background: rgba(239, 154, 154, 0.14);
-        color: #FFF7F7;
-    }
-
-    .modal-body {
-        padding: 24px;
-    }
-
-    .booking-form {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    .form-group {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    .form-group label {
-        font-weight: 500;
-        color: #F2DADA;
-    }
-
-    .form-group input,
-    .form-group select {
-        padding: 12px;
-        background: rgba(255, 247, 247, 0.05);
-        border: 2px solid rgba(239, 154, 154, 0.14);
-        border-radius: 10px;
-        font-size: 16px;
-        color: #FFF7F7;
-        transition: all 0.3s ease;
-    }
-
-    .form-group input::placeholder {
-        color: #D6B8C1;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus {
-        outline: none;
-        border-color: #EF9A9A;
-        box-shadow: 0 0 0 3px rgba(239, 154, 154, 0.14);
-    }
-
-    .form-group input.error,
-    .form-group select.error {
-        border-color: #F23A32;
-    }
-
-    .form-actions {
-        display: flex;
-        gap: 12px;
-        justify-content: flex-end;
-        margin-top: 20px;
-    }
-
-    .notification {
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        background: linear-gradient(180deg, #2B245F 0%, #231B52 100%);
-        border: 1px solid rgba(239, 154, 154, 0.18);
-        border-radius: 14px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-        padding: 16px 20px;
-        max-width: 400px;
-        z-index: 10001;
-        transform: translateX(100%);
-        transition: all 0.3s ease;
-    }
-
-    .notification.show {
-        transform: translateX(0);
-    }
-
-    .notification-content {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-    .notification-message {
-        color: #FFF7F7;
-        font-weight: 500;
-    }
-
-    .notification-close {
-        background: none;
-        border: none;
-        font-size: 18px;
-        cursor: pointer;
-        color: #D6B8C1;
-        padding: 0;
-        width: 24px;
-        height: 24px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        transition: all 0.3s ease;
-    }
-
-    .notification-close:hover {
-        background: rgba(239, 154, 154, 0.14);
-        color: #FFF7F7;
-    }
-
-    .notification-info {
-        border-left: 4px solid #EF9A9A;
-    }
-
-    .notification-success {
-        border-left: 4px solid #F23A32;
-    }
-
-    .notification-error {
-        border-left: 4px solid #A1054D;
-    }
-
-    .back-to-top {
-        position: fixed;
-        bottom: 30px;
-        right: 30px;
-        width: 50px;
-        height: 50px;
-        background: linear-gradient(135deg, #F23A32, #A1054D);
-        color: white;
-        border: none;
-        border-radius: 50%;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        box-shadow: 0 10px 20px rgba(161, 5, 77, 0.28);
-        transition: all 0.3s ease;
-        opacity: 0;
-        transform: translateY(20px);
-        z-index: 1000;
-    }
-
-    .back-to-top.show {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    .back-to-top:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 24px rgba(161, 5, 77, 0.35);
-    }
-
-    .category-card,
-    .business-card,
-    .step-card,
-    .testimonial-card {
-        opacity: 0;
-        transform: translateY(30px);
-        transition: all 0.6s ease;
-    }
-
-    .category-card.animate-in,
-    .business-card.animate-in,
-    .step-card.animate-in,
-    .testimonial-card.animate-in {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    .header.scrolled {
-        background: rgba(20, 16, 53, 0.97);
-        box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
-    }
-
-    .category-card.selected {
-        border-color: rgba(239, 154, 154, 0.5);
-        background: linear-gradient(180deg, rgba(56, 35, 90, 1), rgba(161, 5, 77, 0.28));
-        box-shadow: 0 0 24px rgba(161, 5, 77, 0.18);
-    }
-
-    @media (max-width: 768px) {
-        .modal-content {
-            width: 95%;
-            margin: 20px;
-        }
-
-        .form-actions {
-            flex-direction: column;
-        }
-
-        .notification {
-            right: 10px;
-            left: 10px;
-            max-width: none;
-        }
-    }
-`;
-
-const styleSheet = document.createElement('style');
-styleSheet.textContent = additionalStyles;
-document.head.appendChild(styleSheet);
