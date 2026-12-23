@@ -750,3 +750,32 @@ body {
     display: none;
   }
 }
+
+/* Botão flutuante de voltar ao topo */
+.back-to-top {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 48px;
+  height: 48px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 900;
+  cursor: pointer;
+  z-index: 999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s;
+}
+
+.back-to-top:hover {
+  background: transparent;
+  transform: translateY(-5px);
+}
+
+.back-to-top.visible {
+  display: flex;
+}
